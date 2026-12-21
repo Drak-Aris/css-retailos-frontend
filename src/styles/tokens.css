@@ -1,0 +1,162 @@
+/* Design tokens — dérivés de src/styles/figma-tokens.json (extraction node.json Figma). */
+:root,
+[data-theme='light'] {
+  /* Marque */
+  --color-primary: #000033;
+  --color-primary-strong: #131645;
+  --color-on-primary: #ffffff;
+  --color-accent: #4b41e1;
+  --color-accent-soft: #645efb;
+  --color-accent-container: #e0e0ff;
+
+  /* Surfaces */
+  --color-bg: #f7f9fb;
+  --color-surface: #ffffff;
+  --color-surface-low: #f2f4f6;
+  --color-input-bg: #fafafa;
+
+  /* Texte */
+  --color-text: #191c1e;
+  --color-text-muted: #46464f;
+  --color-text-subtle: #586274;
+  --color-placeholder: #777680;
+  --color-link: #2c5a8c;
+
+  /* Bordures */
+  --color-outline: #c7c5d0;
+  --color-outline-variant: #e0e3e5;
+  --color-border: #cbd5e1;
+  --color-border-card: #dde2ea;
+
+  /* États */
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-warning: #e65100;
+  --color-warning-container: #fff3e0;
+  --color-on-warning-container: #9a3412;
+  --color-danger: #dc2626;
+  --color-on-error: #ffffff;
+  --color-success: #16a34a;
+  --color-success-container: #e3f8ef;
+  --color-on-success-container: #0b6b47;
+
+  /* Actions principales (boutons, onglet actif, puce active) */
+  --color-action: #000033;
+  --color-action-hover: #131645;
+  --color-on-action: #ffffff;
+
+  /* Surfaces accentuées (IA) */
+  --color-accent-border: #c4c0ff;
+  --color-accent-surface: #f7f5ff;
+
+  /* Teintes de catégories produits */
+  --tint-electronique: #e0e0ff;
+  --tint-accessoires: #dcfce7;
+  --tint-parfum: #fde2e4;
+  --tint-maison: #fff3e0;
+
+  /* Panneaux auth */
+  --gradient-login: linear-gradient(170deg, #2a1a5e 0%, #352476 45%, #4b3a9a 100%);
+  --gradient-signup: radial-gradient(120% 70% at 70% 0%, #1c1d52 0%, #000033 55%);
+
+  /* Typographie */
+  --font-heading: 'Manrope', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Liberation Mono', ui-monospace, Consolas, monospace;
+  --fs-xs: 12px;
+  /* Interlettrage commun des libellés en capitales (KPI, tableaux, champs). */
+  --tracking-caps: 0.07em;
+  --fs-sm: 14px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+  --lh-xs: 16px;
+  --lh-sm: 20px;
+  --lh-md: 22px;
+  --lh-xl: 28px;
+  --lh-2xl: 34px;
+
+  /* Rayons */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-card: 24px;
+  --radius-full: 9999px;
+
+  /* Ombres & mouvement */
+  --shadow-card: 0 20px 50px -20px rgba(0, 0, 51, 0.18), 0 4px 12px rgba(0, 0, 51, 0.04);
+  --shadow-surface: 0 1px 2px rgba(16, 24, 64, 0.06), 0 6px 16px -6px rgba(16, 24, 64, 0.1);
+  --shadow-surface-hover: 0 2px 4px rgba(16, 24, 64, 0.06), 0 16px 32px -12px rgba(16, 24, 64, 0.18);
+  --focus-ring: 0 0 0 3px rgba(100, 94, 251, 0.3);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 200ms;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --color-primary: #e0e0ff;
+  --color-primary-strong: #c3c0ff;
+  --color-on-primary: #000033;
+  --color-accent: #8f8aff;
+  --color-accent-soft: #a5a1ff;
+  --color-accent-container: #23245a;
+
+  --color-bg: #0b0c1a;
+  --color-surface: #14152b;
+  --color-surface-low: #1b1d36;
+  --color-input-bg: #1b1d36;
+
+  --color-text: #e3e2ec;
+  --color-text-muted: #c7c5d0;
+  --color-text-subtle: #a7b1c4;
+  --color-placeholder: #94a3b8;
+  --color-link: #a5a1ff;
+
+  --color-outline: #46464f;
+  --color-outline-variant: #2a2c45;
+  --color-border: #2a2c45;
+  --color-border-card: #30324f;
+
+  --color-error: #ffb4ab;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+  --color-warning-container: #3a2410;
+  --color-on-warning-container: #fdba74;
+  --color-danger: #f87171;
+  --color-on-error: #690005;
+  --color-success: #34d399;
+  --color-success-container: #0f2f24;
+  --color-on-success-container: #6ee7b7;
+
+  --color-action: #5b52e8;
+  --color-action-hover: #4b41e1;
+  --color-on-action: #ffffff;
+
+  --color-accent-border: #4a4690;
+  --color-accent-surface: #1d1c3f;
+
+  --tint-electronique: #23245a;
+  --tint-accessoires: #12301f;
+  --tint-parfum: #3a1a24;
+  --tint-maison: #3a2a14;
+
+  --shadow-card: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+  --shadow-surface: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 20px -8px rgba(0, 0, 0, 0.55);
+  --shadow-surface-hover: 0 2px 4px rgba(0, 0, 0, 0.45), 0 18px 36px -12px rgba(0, 0, 0, 0.7);
+
+  color-scheme: dark;
+}
+
+/*
+ * Tout sous-arbre qui force un thème (ex. pages d'auth en `data-theme="light"`) doit recalculer
+ * sa couleur de texte : sinon il hérite de la couleur DÉJÀ calculée du <body> dans l'autre thème.
+ */
+[data-theme] {
+  color: var(--color-text);
+}

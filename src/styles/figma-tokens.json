@@ -1,0 +1,382 @@
+{
+ "source": "Projet ETSIA",
+ "colors": [
+  {
+   "value": "#cbd5e1",
+   "count": 28
+  },
+  {
+   "value": "#46464f",
+   "count": 21
+  },
+  {
+   "value": "#ffffff",
+   "count": 14
+  },
+  {
+   "value": "#191c1e",
+   "count": 11
+  },
+  {
+   "value": "#000033",
+   "count": 7
+  },
+  {
+   "value": "#f2f4f6",
+   "count": 6
+  },
+  {
+   "value": "#000000",
+   "count": 5
+  },
+  {
+   "value": "#64748b",
+   "count": 4
+  },
+  {
+   "value": "#f7f9fb",
+   "count": 3
+  },
+  {
+   "value": "#e0e0ff",
+   "count": 2
+  },
+  {
+   "value": "#94a3b8",
+   "count": 2
+  },
+  {
+   "value": "#645efb",
+   "count": 2
+  },
+  {
+   "value": "#ba1a1a",
+   "count": 2
+  },
+  {
+   "value": "#93000a",
+   "count": 2
+  },
+  {
+   "value": "#6b7280",
+   "count": 2
+  },
+  {
+   "value": "#131645",
+   "count": 1
+  },
+  {
+   "value": "#4b41e1",
+   "count": 1
+  },
+  {
+   "value": "#e0e3e5",
+   "count": 1
+  },
+  {
+   "value": "#ffdad60d",
+   "count": 1
+  },
+  {
+   "value": "#ffdad6",
+   "count": 1
+  },
+  {
+   "value": "#c7c5d0",
+   "count": 1
+  },
+  {
+   "value": "#fff3e0",
+   "count": 1
+  },
+  {
+   "value": "#e65100",
+   "count": 1
+  },
+  {
+   "value": "#777680",
+   "count": 1
+  }
+ ],
+ "strokes": [
+  {
+   "value": "#c7c5d0",
+   "count": 10
+  },
+  {
+   "value": "#e0e3e5",
+   "count": 6
+  },
+  {
+   "value": "#1e293b",
+   "count": 2
+  },
+  {
+   "value": "#e2e8f0",
+   "count": 2
+  },
+  {
+   "value": "#000000",
+   "count": 1
+  },
+  {
+   "value": "#ffffff",
+   "count": 1
+  },
+  {
+   "value": "#d0d5dd",
+   "count": 1
+  },
+  {
+   "value": "#64748b",
+   "count": 1
+  }
+ ],
+ "gradients": [],
+ "typography": [
+  {
+   "fontFamily": "Manrope",
+   "fontWeight": 500,
+   "fontSize": 14,
+   "lineHeight": 20,
+   "count": 6
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 400,
+   "fontSize": 15,
+   "lineHeight": 24,
+   "count": 6
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 12,
+   "lineHeight": 12,
+   "count": 6
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 500,
+   "fontSize": 14,
+   "lineHeight": 14,
+   "count": 4
+  },
+  {
+   "fontFamily": "Manrope",
+   "fontWeight": 400,
+   "fontSize": 14,
+   "lineHeight": 20,
+   "count": 4
+  },
+  {
+   "fontFamily": "Manrope",
+   "fontWeight": 700,
+   "fontSize": 32,
+   "lineHeight": 38,
+   "count": 4
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 18,
+   "lineHeight": 25,
+   "count": 3
+  },
+  {
+   "fontFamily": "Liberation Mono",
+   "fontWeight": 400,
+   "fontSize": 14,
+   "lineHeight": 20,
+   "count": 3
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 12,
+   "lineHeight": 16,
+   "count": 3
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 500,
+   "fontSize": 15,
+   "lineHeight": 24,
+   "count": 2
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 500,
+   "fontSize": 12,
+   "lineHeight": 16,
+   "count": 2
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 700,
+   "fontSize": 15,
+   "lineHeight": 24,
+   "count": 2
+  },
+  {
+   "fontFamily": "Nimbus Sans",
+   "fontWeight": 700,
+   "fontSize": 20,
+   "lineHeight": 28,
+   "count": 1
+  },
+  {
+   "fontFamily": "Nimbus Sans",
+   "fontWeight": 500,
+   "fontSize": 12,
+   "lineHeight": 16,
+   "count": 1
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 700,
+   "fontSize": 14,
+   "lineHeight": 14,
+   "count": 1
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 700,
+   "fontSize": 24,
+   "lineHeight": 32,
+   "count": 1
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 400,
+   "fontSize": 12,
+   "lineHeight": 16,
+   "count": 1
+  },
+  {
+   "fontFamily": "Manrope",
+   "fontWeight": 700,
+   "fontSize": 14,
+   "lineHeight": 20,
+   "count": 1
+  },
+  {
+   "fontFamily": "Manrope",
+   "fontWeight": 400,
+   "fontSize": 18,
+   "lineHeight": 27,
+   "count": 1
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 700,
+   "fontSize": 12,
+   "lineHeight": 16,
+   "count": 1
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 400,
+   "fontSize": 14,
+   "lineHeight": 20,
+   "count": 1
+  },
+  {
+   "fontFamily": "Manrope",
+   "fontWeight": 500,
+   "fontSize": 18,
+   "lineHeight": 27,
+   "count": 1
+  },
+  {
+   "fontFamily": "Inter",
+   "fontWeight": 400,
+   "fontSize": 15,
+   "lineHeight": 18,
+   "count": 1
+  }
+ ],
+ "radii": [
+  {
+   "value": "12",
+   "count": 17
+  },
+  {
+   "value": "4",
+   "count": 7
+  },
+  {
+   "value": "2",
+   "count": 6
+  },
+  {
+   "value": "6",
+   "count": 6
+  },
+  {
+   "value": "10",
+   "count": 2
+  },
+  {
+   "value": "9999",
+   "count": 2
+  },
+  {
+   "value": "8",
+   "count": 1
+  },
+  {
+   "value": "100",
+   "count": 1
+  }
+ ],
+ "styles": [],
+ "frameNames": [
+  "Html → Body",
+  "Aside - SideNavBar",
+  "Container",
+  "Header:margin",
+  "Header",
+  "Background",
+  "Heading 1",
+  "Navigation",
+  "Link",
+  "SideNavBar",
+  "Margin",
+  "Nav",
+  "Link - Active Tab",
+  "Main Content Canvas",
+  "Page Header",
+  "Heading 2",
+  "Summary Cards (Bento style mini)",
+  "Background+Border",
+  "Heading 3",
+  "Data Table Card",
+  "Background+HorizontalBorder",
+  "Table",
+  "Row",
+  "Cell",
+  "Body",
+  "Normal Row",
+  "Data",
+  "Smartwatch",
+  "Critical Row",
+  "Casque audio",
+  "Warning Row",
+  "Pagination / Footer",
+  "Button",
+  "AI Assistant Chat Interface",
+  "Button:margin",
+  "Frame 11",
+  "Arrow up",
+  "Header - TopAppBar",
+  "Search (on_left)",
+  "Input",
+  "Trailing Actions",
+  "User profile",
+  "Header - TopNavBar",
+  "Button - Toggle Sidebar",
+  "SVG",
+  "User"
+ ]
+}

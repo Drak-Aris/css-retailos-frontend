@@ -1,0 +1,21 @@
+# Lance l'application sans Node installé sur la machine : `docker compose up`, puis http://localhost:5173
+services:
+  react-dev:
+    image: node:24-slim
+    container_name: cssretailos_front
+    working_dir: /app
+    volumes:
+      - ./:/app
+      # node_modules reste dans un volume Docker (binaires Linux, pas de conflit avec l'hôte).
+      - react_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    # Installe/met à jour les dépendances (rapide si déjà à jour) puis démarre le serveur de dev
+    # accessible depuis l'hôte. Les commandes `docker exec` (lint, build…) restent possibles.
+    command: ["sh", "-c", "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5173 --strictPort"]
+    restart: unless-stopped
+
+volumes:
+  react_node_modules:
