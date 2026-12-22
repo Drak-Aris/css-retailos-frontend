@@ -3,7 +3,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { useLoaderData } from 'react-router-dom'
 import type { dashboardLoader } from '../routes/loaders'
 import type { ActivityKind, AiUsagePointDto, DashboardDto } from '../types/dashboard'
-import { formatAmount, formatRelative, formatShortDate } from '../utils/format'
+import { formatAmount, formatNumber, formatRelative, formatShortDate } from '../utils/format'
 import './dashboard.css'
 
 const RISK_LABEL = { low: 'Risque faible', medium: 'Risque modéré', high: 'Risque élevé' } as const
@@ -14,9 +14,11 @@ const ACTIVITY_ACTOR: Record<ActivityKind, { icon: FigmaIconName; label: string;
   product: { icon: 'User', label: 'Utilisateur', cls: 'timeline__dot--user' },
 }
 const TOP_COLORS = ['#000033', '#2e3160', '#5b5e80', '#8a8ca3']
+const compact = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 })
 
 /** Mini histogramme décoratif des cartes KPI (les dernières barres sont accentuées). */
 function MiniBars({ values, accentFrom, tone }: { values: number[]; accentFrom: number; tone: 'violet' | 'green' }) {
+  if (values.length === 0) return null
   const max = Math.max(...values, 1)
   return (
     <div className={`mini-bars mini-bars--${tone}`} aria-hidden>
@@ -31,25 +33,44 @@ function MiniBars({ values, accentFrom, tone }: { values: number[]; accentFrom: 
   )
 }
 
+/** Arrondit le maximum de l'axe à une valeur « ronde » (ex. 1 340 → 1 500). */
+function niceMax(value: number): number {
+  if (value <= 0) return 100
+  const pow = 10 ** Math.floor(Math.log10(value))
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((s) => s * pow >= value) ?? 10
+  return step * pow
+}
+
 function AiUsageChart({ points }: { points: AiUsagePointDto[] }) {
-  const ticks = [100, 75, 50, 25, 0]
+  if (points.length === 0 || points.every((p) => p.value === 0)) {
+    return (
+      <EmptyState
+        icon="robot_icon"
+        title="Aucune utilisation de l’IA pour l’instant"
+        description="La consommation de tokens de l’assistant et sa prévision apparaîtront ici dès les premières demandes."
+      />
+    )
+  }
+  // Échelle automatique : les valeurs sont des tokens, pas des pourcentages.
+  const max = niceMax(Math.max(...points.map((p) => p.value)))
+  const ticks = [1, 0.75, 0.5, 0.25, 0].map((r) => Math.round(max * r))
   return (
     <div className="ai-chart">
       <div className="ai-chart__axis" aria-hidden>
-        {ticks.map((t) => (
-          <span key={t}>{t}</span>
+        {ticks.map((t, i) => (
+          <span key={i}>{compact.format(t)}</span>
         ))}
       </div>
       <ul className="ai-chart__plot">
         {points.map((p, i) => (
-          <li key={p.label} className="ai-chart__col">
+          <li key={`${p.label}-${i}`} className="ai-chart__col">
             <span
               className={`ai-chart__bar ${p.predicted ? 'is-predicted' : ''}`}
-              style={{ height: `${p.value}%`, animationDelay: `${i * 45}ms` }}
-              title={`${p.label} : ${p.value}${p.predicted ? ' (prédiction)' : ''}`}
+              style={{ height: `${(p.value / max) * 100}%`, animationDelay: `${i * 45}ms` }}
+              title={`${p.label} : ${formatNumber(p.value)} tokens${p.predicted ? ' (prédiction)' : ''}`}
             />
             <span className="sr-only">
-              {p.label} : {p.value} {p.predicted ? '(prédiction)' : '(actuel)'}
+              {p.label} : {formatNumber(p.value)} tokens {p.predicted ? '(prédiction)' : '(actuel)'}
             </span>
           </li>
         ))}
@@ -61,28 +82,41 @@ function AiUsageChart({ points }: { points: AiUsagePointDto[] }) {
 function DashboardContent({ data }: { data: DashboardDto }) {
   const { kpis, aiUsage, topProducts, activities } = data
   const maxSold = Math.max(...topProducts.map((t) => t.unitsSold), 1)
-  const improving = kpis.responseTimeChangePct <= 0
+  const change = kpis.responseTimeChangePct
+  const improving = change !== null && change <= 0
 
   return (
     <div className="dash-grid">
       <article className="card kpi">
-        <h2 className="kpi__label">Chiffre d’affaires estimé</h2>
+        <h2 className="kpi__label">Chiffre d’affaires du mois</h2>
         <p className="kpi__value">
           {formatAmount(kpis.estimatedRevenue)} <small>FCFA</small>
         </p>
+        {kpis.estimatedRevenue === 0 && <p className="kpi__hint">Aucune vente enregistrée ce mois-ci</p>}
         <MiniBars values={kpis.revenueTrend} accentFrom={3} tone="violet" />
       </article>
 
       <article className="card kpi">
         <div className="kpi__head">
           <h2 className="kpi__label">Temps de réponse moyen</h2>
-          <span className={`trend ${improving ? 'trend--good' : 'trend--bad'}`}>
-            {improving ? '↘' : '↗'} {kpis.responseTimeChangePct > 0 ? '+' : ''}
-            {kpis.responseTimeChangePct}%
-          </span>
+          {change !== null && (
+            <span className={`trend ${improving ? 'trend--good' : 'trend--bad'}`}>
+              {improving ? '↘' : '↗'} {change > 0 ? '+' : ''}
+              {change}%
+            </span>
+          )}
         </div>
-        <p className="kpi__value">{kpis.avgResponseHours.toLocaleString('fr-FR')}h</p>
-        <MiniBars values={kpis.responseTrend} accentFrom={3} tone="green" />
+        {kpis.avgResponseHours === null ? (
+          <>
+            <p className="kpi__value">—</p>
+            <p className="kpi__hint">Aucun ticket support traité pour l’instant</p>
+          </>
+        ) : (
+          <>
+            <p className="kpi__value">{kpis.avgResponseHours.toLocaleString('fr-FR')}h</p>
+            <MiniBars values={kpis.responseTrend} accentFrom={3} tone="green" />
+          </>
+        )}
       </article>
 
       <article className="card kpi kpi--alert">
@@ -92,8 +126,17 @@ function DashboardContent({ data }: { data: DashboardDto }) {
           </h2>
           <span className={`risk risk--${kpis.stockoutRisk}`}>⚠ {RISK_LABEL[kpis.stockoutRisk]}</span>
         </div>
-        <p className="kpi__value kpi__value--accent">{formatShortDate(kpis.nextStockoutDate)}</p>
-        <p className="kpi__hint">Prochaine rupture prévue par l’IA</p>
+        {kpis.nextStockoutDate ? (
+          <>
+            <p className="kpi__value kpi__value--accent">{formatShortDate(kpis.nextStockoutDate)}</p>
+            <p className="kpi__hint">Prochaine rupture prévue par l’IA</p>
+          </>
+        ) : (
+          <>
+            <p className="kpi__value kpi__value--accent">—</p>
+            <p className="kpi__hint">Aucune rupture prévue pour l’instant</p>
+          </>
+        )}
         <div className="forecast-line" aria-hidden>
           <span />
           <span />
@@ -108,7 +151,7 @@ function DashboardContent({ data }: { data: DashboardDto }) {
             <h2 id="ai-title" className="card__title">
               Utilisation de l’IA
             </h2>
-            <p className="panel__subtitle">Actuel vs. prédiction sur 30 jours</p>
+            <p className="panel__subtitle">Tokens consommés par semaine — actuel vs. prédiction</p>
           </div>
           <div className="legend">
             <span className="legend__item">
@@ -126,19 +169,28 @@ function DashboardContent({ data }: { data: DashboardDto }) {
         <h2 id="top-title" className="card__title panel__title-lg">
           Top produits
         </h2>
-        <ul className="top-list">
-          {topProducts.map((t, i) => (
-            <li key={t.productId}>
-              <div className="top-list__row">
-                <span>{t.name}</span>
-                <strong>{t.unitsSold} vendus</strong>
-              </div>
-              <div className="progress" role="progressbar" aria-valuenow={t.unitsSold} aria-valuemax={maxSold} aria-label={t.name}>
-                <span style={{ width: `${(t.unitsSold / maxSold) * 80}%`, background: TOP_COLORS[i] ?? TOP_COLORS[3] }} />
-              </div>
-            </li>
-          ))}
-        </ul>
+        {topProducts.length === 0 ? (
+          <EmptyState
+            compact
+            icon="products"
+            title="Aucune vente enregistrée"
+            description="Les produits les plus vendus sur 30 jours apparaîtront ici."
+          />
+        ) : (
+          <ul className="top-list">
+            {topProducts.map((t, i) => (
+              <li key={t.productId}>
+                <div className="top-list__row">
+                  <span>{t.name}</span>
+                  <strong>{t.unitsSold} vendus</strong>
+                </div>
+                <div className="progress" role="progressbar" aria-valuenow={t.unitsSold} aria-valuemax={maxSold} aria-label={t.name}>
+                  <span style={{ width: `${(t.unitsSold / maxSold) * 80}%`, background: TOP_COLORS[i] ?? TOP_COLORS[3] }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="card panel dash-span-3" aria-labelledby="hist-title">

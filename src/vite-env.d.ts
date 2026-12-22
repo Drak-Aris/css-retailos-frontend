@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_USE_MOCK?: string
+  /** URL de base de l'API backend (défaut : http://localhost:8080/api). */
   readonly VITE_API_URL?: string
 }
 

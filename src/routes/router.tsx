@@ -75,7 +75,7 @@ let router: ReturnType<typeof createBrowserRouter> | undefined
 
 /**
  * Création différée : `createBrowserRouter` lance immédiatement les loaders de l'URL courante.
- * Il doit donc être créé APRÈS le démarrage de l'app (mocks enregistrés dans main.tsx).
+ * Il est donc créé au premier rendu de l'app (pas à l'import du module).
  */
 export function getRouter() {
   router ??= createBrowserRouter(routes)

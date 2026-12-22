@@ -1,20 +1,24 @@
-/** Contrats DTO Dashboard & notifications. */
+/** Contrats DTO Dashboard & notifications (backend_specs.md §2–3). */
 
 export interface DashboardKpisDto {
-  /** Chiffre d'affaires estimé du mois, FCFA. */
+  /** Chiffre d'affaires du mois en cours (ventes enregistrées), FCFA. */
   estimatedRevenue: number
+  /** 6 valeurs chronologiques (CA des 6 dernières semaines). */
   revenueTrend: number[]
-  /** Temps de réponse moyen du service client, en heures. */
-  avgResponseHours: number
-  responseTimeChangePct: number
+  /** Temps de réponse moyen du support, en heures — null tant qu'aucun ticket n'a reçu de réponse. */
+  avgResponseHours: number | null
+  /** Variation vs période précédente, en % — null si pas de période de comparaison. */
+  responseTimeChangePct: number | null
   responseTrend: number[]
-  /** Date ISO de la prochaine rupture prévue par l'IA. */
-  nextStockoutDate: string
+  /** Date ISO de la prochaine rupture prévue — null si aucune rupture n'est prévisible. */
+  nextStockoutDate: string | null
   stockoutRisk: 'low' | 'medium' | 'high'
 }
 
 export interface AiUsagePointDto {
+  /** Libellé court de la période (ex. « S12 »). */
   label: string
+  /** Tokens IA consommés (ou prévus) sur la période. */
   value: number
   predicted: boolean
 }

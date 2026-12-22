@@ -1,6 +1,10 @@
 /**
- * Client HTTP typé. Avec VITE_USE_MOCK=true (défaut en dev), les requêtes sont
- * servies par les handlers enregistrés via `registerMock` au lieu du réseau.
+ * Client HTTP typé vers le backend RetailOS (NestJS + PostgreSQL).
+ * Contrat complet : backend_specs.md à la racine du projet.
+ *
+ * - URL de base : VITE_API_URL (défaut http://localhost:8080/api).
+ * - JSON en entrée/sortie, jeton `Authorization: Bearer <token>`.
+ * - Erreurs normalisées en `ApiError` (statut + message lisible en français).
  */
 
 import { loadingTracker } from './loadingTracker'
@@ -19,56 +23,10 @@ export class ApiError extends Error {
   }
 }
 
-export interface MockRequest {
-  method: HttpMethod
-  path: string
-  body: unknown
-  token: string | null
-  /** Segments dynamiques (`/products/:id` → `params.id`). */
-  params: Record<string, string>
-  query: URLSearchParams
-}
-
-type MockHandler = (req: MockRequest) => unknown | Promise<unknown>
-
 const TOKEN_KEY = 'retailos.token'
 /** Événement window émis quand une requête protégée renvoie 401. */
 export const AUTH_EXPIRED_EVENT = 'retailos:auth-expired'
-const BASE_URL = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '')
-export const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') === 'true'
-const MOCK_LATENCY_MS = 350
-
-interface MockRoute {
-  method: HttpMethod
-  segments: string[]
-  handler: MockHandler
-}
-
-const mockRoutes: MockRoute[] = []
-
-export function registerMock(method: HttpMethod, path: string, handler: MockHandler): void {
-  mockRoutes.push({ method, segments: path.split('/').filter(Boolean), handler })
-}
-
-function matchMock(method: HttpMethod, pathname: string) {
-  const parts = pathname.split('/').filter(Boolean)
-  // Les routes statiques passent avant les routes paramétrées (/products/categories vs /products/:id).
-  const candidates = mockRoutes
-    .filter((r) => r.method === method && r.segments.length === parts.length)
-    .sort((a, b) => a.segments.filter((s) => s.startsWith(':')).length - b.segments.filter((s) => s.startsWith(':')).length)
-  for (const route of candidates) {
-    const params: Record<string, string> = {}
-    const ok = route.segments.every((seg, i) => {
-      if (seg.startsWith(':')) {
-        params[seg.slice(1)] = decodeURIComponent(parts[i])
-        return true
-      }
-      return seg === parts[i]
-    })
-    if (ok) return { handler: route.handler, params }
-  }
-  return null
-}
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/$/, '')
 
 export const tokenStorage = {
   get: (): string | null => localStorage.getItem(TOKEN_KEY),
@@ -76,26 +34,39 @@ export const tokenStorage = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 }
 
-async function mockRequest<T>(method: HttpMethod, path: string, body: unknown): Promise<T> {
-  const [pathname, search = ''] = path.split('?')
-  const match = matchMock(method, pathname)
-  await new Promise((r) => setTimeout(r, MOCK_LATENCY_MS))
-  if (!match) throw new ApiError(404, `Mock introuvable : ${method} ${pathname}`)
-  // Clonage pour simuler une sérialisation réseau.
-  const result = await match.handler({
-    method,
-    path: pathname,
-    body: body === undefined ? undefined : structuredClone(body),
-    token: tokenStorage.get(),
-    params: match.params,
-    query: new URLSearchParams(search),
-  })
-  return (result === undefined ? undefined : structuredClone(result)) as T
+const STATUS_FALLBACK: Record<number, string> = {
+  400: 'Requête invalide.',
+  401: 'Session expirée. Veuillez vous reconnecter.',
+  403: 'Action non autorisée.',
+  404: 'Ressource introuvable.',
+  409: 'Conflit avec des données existantes.',
+  413: 'Fichier trop volumineux.',
+  422: 'Certaines informations sont invalides.',
+  429: 'Trop de tentatives. Réessayez dans quelques minutes.',
+}
+
+/**
+ * Extrait un message lisible du corps d'erreur.
+ * Format attendu : `{ message, details? }` (backend_specs.md §0). Par robustesse, accepte aussi le format
+ * natif NestJS `{ message: string[] }` (premier élément) et `{ detail }`.
+ */
+function errorMessageFrom(status: number, payload: unknown): string {
+  if (payload && typeof payload === 'object') {
+    const p = payload as { message?: unknown; detail?: unknown }
+    if (typeof p.message === 'string' && p.message) return p.message
+    if (Array.isArray(p.message) && typeof p.message[0] === 'string') return p.message[0]
+    if (typeof p.detail === 'string' && p.detail) return p.detail
+    if (Array.isArray(p.detail) && p.detail.length) {
+      const first = p.detail[0] as { msg?: unknown }
+      if (typeof first?.msg === 'string') return first.msg
+    }
+  }
+  return STATUS_FALLBACK[status] ?? (status >= 500 ? 'Erreur du serveur. Réessayez plus tard.' : `Erreur ${status}`)
 }
 
 async function httpRequest<T>(method: HttpMethod, path: string, body: unknown): Promise<T> {
   const token = tokenStorage.get()
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers: {
       Accept: 'application/json',
@@ -106,21 +77,14 @@ async function httpRequest<T>(method: HttpMethod, path: string, body: unknown): 
   })
 
   const isJson = res.headers.get('content-type')?.includes('application/json')
-  const payload: unknown = isJson ? await res.json() : undefined
+  const payload: unknown = res.status !== 204 && isJson ? await res.json() : undefined
 
-  if (!res.ok) {
-    const message =
-      payload && typeof payload === 'object' && 'message' in payload
-        ? String(payload.message)
-        : `Erreur ${res.status}`
-    throw new ApiError(res.status, message, payload)
-  }
+  if (!res.ok) throw new ApiError(res.status, errorMessageFrom(res.status, payload), payload)
   return payload as T
 }
 
 function request<T>(method: HttpMethod, path: string, body?: unknown): Promise<T> {
-  const promise = USE_MOCK ? mockRequest<T>(method, path, body) : httpRequest<T>(method, path, body)
-  return loadingTracker.track(promise)
+  return loadingTracker.track(httpRequest<T>(method, path, body))
 }
 
 export const apiClient = {

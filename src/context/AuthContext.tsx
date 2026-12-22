@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AuthContext, type AuthStatus } from './contexts'
 import { authService } from '../services/auth.service'
-import { AUTH_EXPIRED_EVENT, tokenStorage } from '../services/apiClient'
+import { ApiError, AUTH_EXPIRED_EVENT, tokenStorage } from '../services/apiClient'
 import type { AuthResponseDto, LoginRequestDto, SignupRequestDto, UserDto } from '../types/auth'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -19,9 +19,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(u)
         setStatus('authenticated')
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (cancelled) return
-        tokenStorage.clear()
+        // Le jeton n'est effacé que s'il est refusé (401) : un backend momentanément injoignable
+        // ne doit pas déconnecter l'utilisateur définitivement.
+        if (err instanceof ApiError && err.status === 401) tokenStorage.clear()
         setStatus('anonymous')
       })
     return () => {

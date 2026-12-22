@@ -224,6 +224,9 @@ export function BuyTokensModal({
       onSubmit={submit}
       submitLabel="Confirmer l’achat"
     >
+      {packs.length === 0 && (
+        <p className="span-2 form-hint">Aucune offre de tokens n’est disponible pour le moment.</p>
+      )}
       <div className="span-2 packs" role="radiogroup" aria-label="Packs de tokens" onKeyDown={radioGroupKeyDown}>
         {packs.map((p) => (
               <button

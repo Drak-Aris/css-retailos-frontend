@@ -667,3 +667,8 @@
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
+.form-hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
