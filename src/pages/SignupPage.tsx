@@ -2,43 +2,79 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/contexts'
 import { SelectField, TextField } from '../components/ui/FormField'
+import { PasswordChecklist } from '../components/ui/PasswordChecklist'
 import { figmaAssetUrl } from '../components/ui/figmaAssets'
 import type { SignupRequestDto } from '../types/auth'
-import { COUNTRIES, EMAIL_RE, errorMessage } from './formUtils'
+import {
+  normalizeEmail,
+  validateEmail,
+  validateNewPassword,
+  validatePersonName,
+  validateRequiredText,
+} from '../utils/validation'
+import { COUNTRIES, errorMessage } from './formUtils'
 import './auth.css'
 
-type Field = keyof SignupRequestDto
+/** Valeurs du formulaire : la confirmation du mot de passe reste côté navigateur (jamais envoyée à l'API). */
+type FormValues = SignupRequestDto & { confirmPassword: string }
+type Field = keyof FormValues
 type Errors = Partial<Record<Field, string>>
 
-const empty: SignupRequestDto = {
+const empty: FormValues = {
   firstName: '',
   lastName: '',
   email: '',
   password: '',
+  confirmPassword: '',
   address: '',
   city: '',
   district: '',
-  country: '',
+  country: 'CM', // seul pays disponible
 }
 
-function validate(v: SignupRequestDto): Errors {
+const FIELDS = Object.keys(empty) as Field[]
+
+/** Message d'erreur d'un champ (undefined si valide). Appelé à chaque frappe pour la vérification en direct. */
+function validateField(name: Field, v: FormValues): string | undefined {
+  switch (name) {
+    case 'firstName':
+      return validatePersonName(v.firstName, 'Prénom')
+    case 'lastName':
+      return validatePersonName(v.lastName, 'Nom')
+    case 'email':
+      return validateEmail(v.email)
+    case 'password':
+      return validateNewPassword(v.password)
+    case 'confirmPassword':
+      if (!v.confirmPassword) return 'Confirmez votre mot de passe.'
+      return v.confirmPassword === v.password ? undefined : 'Les mots de passe ne correspondent pas.'
+    case 'address':
+      return validateRequiredText(v.address, 'Adresse requise.', 200)
+    case 'city':
+      return validateRequiredText(v.city, 'Ville requise.', 80)
+    case 'district':
+      return v.district.trim().length > 80 ? '80 caractères maximum.' : undefined
+    case 'country':
+      return v.country ? undefined : 'Sélectionnez un pays.'
+  }
+}
+
+function validate(v: FormValues): Errors {
   const e: Errors = {}
-  if (!v.firstName.trim()) e.firstName = 'Prénom requis.'
-  if (!v.lastName.trim()) e.lastName = 'Nom requis.'
-  if (!v.email.trim()) e.email = 'E-mail requis.'
-  else if (!EMAIL_RE.test(v.email.trim())) e.email = 'E-mail invalide.'
-  if (v.password.length < 8) e.password = '8 caractères minimum.'
-  if (!v.address.trim()) e.address = 'Adresse requise.'
-  if (!v.city.trim()) e.city = 'Ville requise.'
-  if (!v.country) e.country = 'Sélectionnez un pays.'
+  for (const name of FIELDS) {
+    const msg = validateField(name, v)
+    if (msg) e[name] = msg
+  }
   return e
 }
 
 export default function SignupPage() {
   const { signup } = useAuth()
   const navigate = useNavigate()
-  const [values, setValues] = useState<SignupRequestDto>(empty)
+  const [values, setValues] = useState<FormValues>(empty)
   const [errors, setErrors] = useState<Errors>({})
+  // Un champ est vérifié en direct dès qu'il a été quitté une fois (ou après une tentative d'envoi).
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -47,8 +83,16 @@ export default function SignupPage() {
     value: values[name],
     error: errors[name],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-      setValues((v) => ({ ...v, [name]: e.target.value }))
-      if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }))
+      const next = { ...values, [name]: e.target.value }
+      setValues(next)
+      if (touched[name]) setErrors((er) => ({ ...er, [name]: validateField(name, next) }))
+      // Modifier le mot de passe revérifie la confirmation déjà saisie.
+      if (name === 'password' && touched.confirmPassword)
+        setErrors((er) => ({ ...er, confirmPassword: validateField('confirmPassword', next) }))
+    },
+    onBlur: () => {
+      setTouched((t) => ({ ...t, [name]: true }))
+      setErrors((er) => ({ ...er, [name]: validateField(name, values) }))
     },
   })
 
@@ -56,11 +100,21 @@ export default function SignupPage() {
     ev.preventDefault()
     const e = validate(values)
     setErrors(e)
+    setTouched(Object.fromEntries(FIELDS.map((k) => [k, true])))
     setFormError(null)
     if (Object.keys(e).length) return
     setSubmitting(true)
     try {
-      await signup(values)
+      await signup({
+        password: values.password,
+        country: values.country,
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        email: normalizeEmail(values.email),
+        address: values.address.trim(),
+        city: values.city.trim(),
+        district: values.district.trim(),
+      })
       navigate('/dashboard', { replace: true })
     } catch (err) {
       setFormError(errorMessage(err))
@@ -93,24 +147,53 @@ export default function SignupPage() {
           )}
 
           <div className="signup__row">
-            <TextField label="Prénom" placeholder="Jean" autoComplete="given-name" {...bind('firstName')} />
-            <TextField label="Nom" placeholder="Dupont" autoComplete="family-name" {...bind('lastName')} />
+            <TextField label="Prénom" placeholder="Jean" autoComplete="given-name" maxLength={50} {...bind('firstName')} />
+            <TextField label="Nom" placeholder="Dupont" autoComplete="family-name" maxLength={50} {...bind('lastName')} />
           </div>
-          <TextField label="E-mail" type="email" placeholder="jean.dupont@email.com" autoComplete="email" {...bind('email')} />
+          <TextField
+            label="E-mail (Gmail)"
+            type="email"
+            placeholder="jean.dupont@gmail.com"
+            autoComplete="email"
+            maxLength={60}
+            {...bind('email')}
+          />
           <TextField
             label="Mot de passe"
             type="password"
-            placeholder="8 caractères min."
+            placeholder="Ex. : Boutique#2026"
             autoComplete="new-password"
+            maxLength={64}
             {...bind('password')}
+          />
+          <PasswordChecklist value={values.password} />
+          <TextField
+            label="Confirmer le mot de passe"
+            type="password"
+            placeholder="Saisissez à nouveau le mot de passe"
+            autoComplete="new-password"
+            maxLength={64}
+            {...bind('confirmPassword')}
           />
 
           <h3 className="signup__section">Localisation</h3>
 
-          <TextField label="Adresse" placeholder="123 rue du Commerce" autoComplete="street-address" {...bind('address')} />
+          <TextField
+            label="Adresse"
+            placeholder="123 rue du Commerce"
+            autoComplete="street-address"
+            maxLength={200}
+            {...bind('address')}
+          />
           <div className="signup__row">
-            <TextField label="Ville" placeholder="Paris" autoComplete="address-level2" {...bind('city')} />
-            <TextField label="Commune" placeholder="Arrondissement / Quartier" autoComplete="address-level3" {...bind('district')} />
+            <TextField label="Ville" placeholder="Douala" autoComplete="address-level2" maxLength={80} {...bind('city')} />
+            <TextField
+              label="Commune"
+              placeholder="Akwa"
+              autoComplete="address-level3"
+              maxLength={80}
+              {...bind('district')}
+            />
           </div>
           <SelectField
             label="Pays"

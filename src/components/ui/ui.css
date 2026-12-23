@@ -672,3 +672,23 @@
   font-size: var(--fs-sm);
   color: var(--color-text-muted);
 }
+
+/* Critères du mot de passe (inscription) : gris tant que non respecté, vert une fois validé. */
+.pw-checklist {
+  list-style: none;
+  margin: -4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+.pw-checklist li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.pw-checklist li.is-ok {
+  color: var(--color-success);
+}

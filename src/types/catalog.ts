@@ -13,6 +13,8 @@ export interface ProductDto {
   alertThreshold: number
   status: StockStatus
   updatedAt: string
+  /** Photo du produit, absente s'il n'en a pas. */
+  imageUrl?: string
 }
 
 export type ProductInputDto = Pick<ProductDto, 'sku' | 'name' | 'category' | 'price' | 'quantity' | 'alertThreshold'>
@@ -51,9 +53,29 @@ export interface StockMovementDto extends StockAdjustmentDto {
   createdAt: string
 }
 
+export interface AssistantActionDto {
+  id: string
+  summary: string
+  /** Confiance de l'IA, de 0 à 100. */
+  confidence: number
+  status: 'pending' | 'executed' | 'rejected' | 'failed'
+  error?: string
+}
+
 export interface AssistantMessageDto {
   id: string
   role: 'user' | 'assistant'
   content: string
+  createdAt: string
+  /** Modifications faites ou proposées par l'IA. */
+  actions?: AssistantActionDto[]
+  file?: { id: string; name: string }
+}
+
+export interface UserFileDto {
+  id: string
+  name: string
+  mimeType: string
+  size: number
   createdAt: string
 }

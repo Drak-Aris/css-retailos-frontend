@@ -11,6 +11,14 @@ Le frontend **ne contient aucune donnée simulée** : tout vient du backend
 
 **Prérequis : le backend tourne sur `http://localhost:8080`** (voir [Backend](#backend)).
 
+```bash
+git clone https://github.com/Drak-Aris/css-retailos-backend.git
+cd css-retailos-backend
+docker compose up -d --build     # API + PostgreSQL sur http://localhost:8080/api
+```
+
+À l'inscription : adresse **@gmail.com**, mot de passe robuste (ex. `Boutique#2026`) confirmé, pays **Cameroun**.
+
 **Option A — avec Docker (Node non requis)**
 
 ```bash
@@ -77,3 +85,12 @@ En bref :
 - PostgreSQL 17 dans un conteneur du même `docker compose` ;
 - CORS autorisant `http://localhost:5173` ; erreurs au format `{ "message": "..." }` en français ;
 - jeton `Authorization: Bearer <token>`, `401` pour un jeton absent ou invalide (déconnexion automatique côté front).
+
+### Port 8080 déjà occupé
+
+Backend : `API_PORT=8081` dans son `.env`. Frontend : créer `.env` avec `VITE_API_URL=http://localhost:8081/api`
+(voir `.env.example`), puis relancer les deux. Ces fichiers `.env` restent locaux (non versionnés).
+
+## Journal des modifications
+
+Toutes les étapes du projet, l'état final et les vérifications sont décrits dans [`CHANGELOG.md`](CHANGELOG.md).

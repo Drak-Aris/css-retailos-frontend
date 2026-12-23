@@ -29,7 +29,7 @@ export interface TopProductDto {
   unitsSold: number
 }
 
-export type ActivityKind = 'inventory' | 'ai_alert' | 'product'
+export type ActivityKind = 'inventory' | 'ai_alert' | 'product' | 'ai_chat'
 
 export interface ActivityDto {
   id: string
@@ -52,4 +52,20 @@ export interface NotificationDto {
   body: string
   read: boolean
   createdAt: string
+}
+
+export interface InsightDto {
+  type: 'stockout' | 'overstock' | 'trend' | 'opportunity'
+  severity: 'critical' | 'warning' | 'info'
+  title: string
+  detail: string
+  sku: string | null
+}
+
+export interface InsightsDto {
+  /** `gemini` : rédigé par l'IA ; `rules` : calculs seuls (IA non configurée ou indisponible). */
+  source: 'gemini' | 'rules'
+  summary: string
+  items: InsightDto[]
+  generatedAt: string
 }

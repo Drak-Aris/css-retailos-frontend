@@ -3,6 +3,7 @@ import { Link, useNavigate, useRouteLoaderData } from 'react-router-dom'
 import { FigmaIcon } from '../ui/FigmaIcon'
 import { EmptyState } from '../ui/EmptyState'
 import { ThemeToggle } from '../ui/ThemeToggle'
+import { HelpModal } from './HelpModal'
 import { useAuth } from '../../context/contexts'
 import { useDismiss } from '../../hooks/useDismiss'
 import type { shellLoader } from '../../routes/loaders'
@@ -19,6 +20,7 @@ export function Topbar({ onToggleSidebar, sidebarExpanded }: TopbarProps) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [openMenu, setOpenMenu] = useState<'notifications' | 'user' | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
   const close = useCallback(() => setOpenMenu(null), [])
   const notifRef = useRef<HTMLDivElement>(null)
   const userRef = useRef<HTMLDivElement>(null)
@@ -103,9 +105,19 @@ export function Topbar({ onToggleSidebar, sidebarExpanded }: TopbarProps) {
           )}
         </div>
 
-        <Link to="/support" className="icon-btn" aria-label="Aide et FAQ">
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Aide et FAQ"
+          aria-haspopup="dialog"
+          onClick={() => {
+            close()
+            setHelpOpen(true)
+          }}
+        >
           <FigmaIcon name="faq" size={22} />
-        </Link>
+        </button>
+        <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
 
         <div className="popover-anchor" ref={userRef}>
           <button

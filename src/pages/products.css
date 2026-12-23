@@ -72,6 +72,11 @@
   gap: 20px;
   transition: opacity var(--duration);
 }
+/* Même écart que dans Stocks entre le contenu et l’assistant */
+.product-grid + .assistant,
+.empty-state + .assistant {
+  margin-top: 22px;
+}
 .product-card {
   display: flex;
   flex-direction: column;
@@ -92,6 +97,27 @@
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
+}
+.product-card__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.product-card.is-out .product-card__photo {
+  opacity: 0.45;
+}
+.product-photo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.product-photo img {
+  width: 72px;
+  height: 54px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
 }
 .product-card__icon {
   color: var(--color-text);

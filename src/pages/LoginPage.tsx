@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/contexts'
 import { TextField } from '../components/ui/FormField'
-import { errorMessage, EMAIL_RE } from './formUtils'
+import { normalizeEmail, validateEmail } from '../utils/validation'
+import { errorMessage } from './formUtils'
 import './auth.css'
 
 type Errors = Partial<Record<'email' | 'password', string>>
@@ -21,8 +22,8 @@ export default function LoginPage() {
 
   const validate = (): Errors => {
     const e: Errors = {}
-    if (!email.trim()) e.email = "L'email est requis."
-    else if (!EMAIL_RE.test(email.trim())) e.email = 'Email invalide.'
+    const emailError = validateEmail(email)
+    if (emailError) e.email = emailError
     if (!password) e.password = 'Le mot de passe est requis.'
     return e
   }
@@ -35,7 +36,7 @@ export default function LoginPage() {
     if (Object.keys(e).length) return
     setSubmitting(true)
     try {
-      await login({ email: email.trim(), password })
+      await login({ email: normalizeEmail(email), password })
       navigate(from, { replace: true })
     } catch (err) {
       setFormError(errorMessage(err))
@@ -67,9 +68,15 @@ export default function LoginPage() {
             type="email"
             name="email"
             autoComplete="email"
-            placeholder="Entrer votre email"
+            placeholder="votre.nom@gmail.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            maxLength={60}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              // Vérification en direct une fois qu'une erreur a été signalée.
+              if (errors.email) setErrors((er) => ({ ...er, email: validateEmail(e.target.value) }))
+            }}
+            onBlur={() => email && setErrors((er) => ({ ...er, email: validateEmail(email) }))}
             error={errors.email}
           />
           <TextField
@@ -79,7 +86,11 @@ export default function LoginPage() {
             autoComplete="current-password"
             placeholder="Entrer votre mot de passe"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            maxLength={64}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              if (errors.password) setErrors((er) => ({ ...er, password: undefined }))
+            }}
             error={errors.password}
           />
 

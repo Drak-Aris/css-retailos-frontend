@@ -105,6 +105,7 @@ export function StockAdjustModal({ product, onClose, onSaved }: StockAdjustModal
           <TextField
             label="Quantité"
             inputMode="numeric"
+            maxLength={7}
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
             wrapperClassName="field--compact"
@@ -120,6 +121,7 @@ export function StockAdjustModal({ product, onClose, onSaved }: StockAdjustModal
           <TextField
             label="Note (optionnel)"
             placeholder="Bon de livraison, fournisseur…"
+            maxLength={200}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             wrapperClassName="field--compact span-2"

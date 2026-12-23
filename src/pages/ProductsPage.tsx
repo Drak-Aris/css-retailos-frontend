@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLoaderData, useNavigation, useRevalidator, useSearchParams } from 'react-router-dom'
 import { FigmaIcon } from '../components/ui/FigmaIcon'
 import { EmptyState } from '../components/ui/EmptyState'
+import { AssistantPanel } from '../components/catalog/AssistantPanel'
 import { ProductFormModal } from '../components/catalog/ProductFormModal'
 import { useToast } from '../context/contexts'
 import type { productsLoader } from '../routes/loaders'
@@ -51,7 +52,11 @@ function ProductCard({ product, onEdit, index }: { product: ProductDto; onEdit: 
   return (
     <article className={`product-card ${out ? 'is-out' : ''}`} style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
       <div className="product-card__visual" style={{ background: CATEGORY_TINT[product.category] ?? 'var(--color-surface-low)' }}>
-        <FigmaIcon name="products" size={56} className="product-card__icon" />
+        {product.imageUrl ? (
+          <img src={product.imageUrl} alt="" loading="lazy" className="product-card__photo" />
+        ) : (
+          <FigmaIcon name="products" size={56} className="product-card__icon" />
+        )}
         <span className={`status status--${av.cls} product-card__badge`}>{av.label}</span>
       </div>
       <div className="product-card__body">
@@ -192,6 +197,8 @@ export default function ProductsPage() {
           ))}
         </div>
       )}
+
+      <AssistantPanel />
 
       {editing !== undefined && (
         <ProductFormModal product={editing} categories={categories} onClose={() => setEditing(undefined)} onSaved={onSaved} />

@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { FigmaIcon, type FigmaIconName } from '../components/ui/FigmaIcon'
 import { EmptyState } from '../components/ui/EmptyState'
+import { InsightsPanel } from '../components/dashboard/InsightsPanel'
 import { useLoaderData } from 'react-router-dom'
 import type { dashboardLoader } from '../routes/loaders'
 import type { ActivityKind, AiUsagePointDto, DashboardDto } from '../types/dashboard'
@@ -10,6 +12,7 @@ const RISK_LABEL = { low: 'Risque faible', medium: 'Risque modéré', high: 'Ris
 /** Pastille de la frise : agent IA (robot) ou action utilisateur (silhouette). */
 const ACTIVITY_ACTOR: Record<ActivityKind, { icon: FigmaIconName; label: string; cls: string }> = {
   ai_alert: { icon: 'robot_icon', label: 'Agent IA', cls: '' },
+  ai_chat: { icon: 'robot_icon', label: 'Agent IA', cls: '' },
   inventory: { icon: 'User', label: 'Utilisateur', cls: 'timeline__dot--user' },
   product: { icon: 'User', label: 'Utilisateur', cls: 'timeline__dot--user' },
 }
@@ -76,6 +79,72 @@ function AiUsageChart({ points }: { points: AiUsagePointDto[] }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+/** Nombre d'activités affichées au départ, puis ajoutées à chaque clic sur « Afficher plus ». */
+const ACTIVITY_STEP = 4
+
+/** Frise des activités : repliée par défaut, elle s'agrandit petit à petit pour garder le Dashboard lisible. */
+function ActivityTimeline({ activities }: { activities: DashboardDto['activities'] }) {
+  const [visible, setVisible] = useState(ACTIVITY_STEP)
+  const shown = activities.slice(0, visible)
+  const remaining = activities.length - shown.length
+
+  return (
+    <>
+      <ol className="timeline" id="activity-timeline">
+        {shown.map((a, i) => (
+          <li
+            key={a.id}
+            className={`timeline__item ${i % 2 === 0 ? 'is-right' : 'is-left'} ${i >= ACTIVITY_STEP ? 'timeline__item--more' : ''}`}
+          >
+            <span
+              className={`timeline__dot ${ACTIVITY_ACTOR[a.kind].cls}`}
+              title={ACTIVITY_ACTOR[a.kind].label}
+              role="img"
+              aria-label={ACTIVITY_ACTOR[a.kind].label}
+            >
+              <FigmaIcon name={ACTIVITY_ACTOR[a.kind].icon} size={15} />
+            </span>
+            <div className={`timeline__card timeline__card--${a.kind === 'ai_chat' ? 'ai_alert' : a.kind}`}>
+              <div className="timeline__head">
+                <h3>{a.title}</h3>
+                <time dateTime={a.createdAt}>{formatRelative(a.createdAt)}</time>
+              </div>
+              <p>{a.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {activities.length > ACTIVITY_STEP && (
+        <div className="timeline__more">
+          <span className="timeline__count" aria-live="polite">
+            {shown.length} sur {activities.length} activités
+          </span>
+          {remaining > 0 && (
+            <button
+              type="button"
+              className="btn btn--outline"
+              aria-controls="activity-timeline"
+              onClick={() => setVisible((v) => v + ACTIVITY_STEP)}
+            >
+              Afficher plus
+            </button>
+          )}
+          {visible > ACTIVITY_STEP && (
+            <button
+              type="button"
+              className="btn btn--ghost"
+              aria-controls="activity-timeline"
+              onClick={() => setVisible(ACTIVITY_STEP)}
+            >
+              Réduire
+            </button>
+          )}
+        </div>
+      )}
+    </>
   )
 }
 
@@ -193,6 +262,8 @@ function DashboardContent({ data }: { data: DashboardDto }) {
         )}
       </section>
 
+      <InsightsPanel />
+
       <section className="card panel dash-span-3" aria-labelledby="hist-title">
         <h2 id="hist-title" className="card__title panel__divider">
           Historique des activités
@@ -204,27 +275,7 @@ function DashboardContent({ data }: { data: DashboardDto }) {
             description="Les mises à jour d’inventaire, ajouts de produits et alertes de l’IA apparaîtront ici."
           />
         ) : (
-          <ol className="timeline">
-            {activities.map((a, i) => (
-              <li key={a.id} className={`timeline__item ${i % 2 === 0 ? 'is-right' : 'is-left'}`}>
-                <span
-                  className={`timeline__dot ${ACTIVITY_ACTOR[a.kind].cls}`}
-                  title={ACTIVITY_ACTOR[a.kind].label}
-                  role="img"
-                  aria-label={ACTIVITY_ACTOR[a.kind].label}
-                >
-                  <FigmaIcon name={ACTIVITY_ACTOR[a.kind].icon} size={15} />
-                </span>
-                <div className={`timeline__card timeline__card--${a.kind}`}>
-                  <div className="timeline__head">
-                    <h3>{a.title}</h3>
-                    <time dateTime={a.createdAt}>{formatRelative(a.createdAt)}</time>
-                  </div>
-                  <p>{a.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <ActivityTimeline activities={activities} />
         )}
       </section>
     </div>

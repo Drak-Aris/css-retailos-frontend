@@ -66,14 +66,16 @@ function errorMessageFrom(status: number, payload: unknown): string {
 
 async function httpRequest<T>(method: HttpMethod, path: string, body: unknown): Promise<T> {
   const token = tokenStorage.get()
+  // FormData : le navigateur écrit lui-même l'en-tête multipart.
+  const isForm = body instanceof FormData
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers: {
       Accept: 'application/json',
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
   })
 
   const isJson = res.headers.get('content-type')?.includes('application/json')
